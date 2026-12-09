@@ -1,218 +1,42 @@
 (() => {
 "use strict";
-const STORAGE_KEY = "global-city-game-save-v1";
-const MAP_SIZE = 6;
-const STARTING_STATE = {
-coins: 50,
-wood: 20,
-people: 10,
-level: 1,
-day: 1,
-selectedTile: 14,
-selectedBuilding: "house",
-buildings: Array(MAP_SIZE * MAP_SIZE).fill(null)
-};
-const BUILDINGS = {
-house: {
-name: "Дом",
-icon: "🏠",
-cost: { coins: 10, wood: 5 },
-build: () => ({ people: 5 })
-},
-sawmill: {
-name: "Лесопилка",
-icon: "🌲",
-cost: { coins: 15, wood: 0 },
-build: () => ({})
-},
-farm: {
-name: "Ферма",
-icon: "🌾",
-cost: { coins: 15, wood: 5 },
-build: () => ({})
-}
-};
-let state = loadGame();
-const elements = {
-coins: document.querySelector("#coins"),
-wood: document.querySelector("#wood"),
-people: document.querySelector("#people"),
-level: document.querySelector("#level"),
-day: document.querySelector("#day"),
-map: document.querySelector("#map"),
-message: document.querySelector("#message")
-};
-function loadGame() {
-try {
-const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-  if (
-    saved &&
-    Array.isArray(saved.buildings) &&
-    saved.buildings.length === MAP_SIZE * MAP_SIZE
-  ) {
-    return { ...STARTING_STATE, ...saved };
-  }
-} catch (error) {
-  console.warn("Не удалось загрузить сохранение:", error);
-}
-
-return {
-  ...STARTING_STATE,
-  buildings: [...STARTING_STATE.buildings]
-};
-
-}
-function saveGame() {
-try {
-localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-} catch (error) {
-showMessage("Не удалось сохранить игру в этом браузере.");
-console.warn("Не удалось сохранить игру:", error);
-}
-}
-function render() {
-elements.coins.textContent = state.coins;
-elements.wood.textContent = state.wood;
-elements.people.textContent = state.people;
-elements.level.textContent = state.level;
-elements.day.textContent = День ${state.day};
-elements.map.replaceChildren();
-
-state.buildings.forEach((building, index) => {
-  const tile = document.createElement("button");
-  tile.type = "button";
-  tile.className = "tile";
-  tile.setAttribute("role", "gridcell");
-  tile.setAttribute(
-    "aria-label",
-    building ? BUILDINGS[building].name : "Свободный участок"
+const SIZE = 12;
+const map = document.querySelector("#map");
+if (!map) return;
+map.replaceChildren();
+for (let row = 0; row < SIZE; row += 1) {
+for (let col = 0; col < SIZE; col += 1) {
+const tile = document.createElement("button");
+tile.type = "button";
+tile.className = "tile";
+tile.setAttribute("role", "gridcell");
+  const distanceFromCenter = Math.hypot(
+    (col - (SIZE - 1) / 2) * 0.9,
+    (row - (SIZE - 1) / 2) * 0.9
   );
-  tile.title = building
-    ? BUILDINGS[building].name
-    : "Свободный участок";
 
-  if (building) {
-    tile.classList.add("occupied");
-    tile.textContent = BUILDINGS[building].icon;
+  const isWater = distanceFromCenter > 4.7;
+  const isBeach = distanceFromCenter > 4.1 && distanceFromCenter <= 4.7;
+
+  if (isWater) {
+    tile.classList.add("water");
+    tile.setAttribute("aria-label", "Вода");
+  } else if (isBeach) {
+    tile.classList.add("sand");
+    tile.setAttribute("aria-label", "Песчаный берег");
   } else {
-    tile.textContent = "🌿";
-  }
-
-  if (index === state.selectedTile) {
-    tile.classList.add("selected");
-    tile.setAttribute("aria-selected", "true");
+    tile.setAttribute("aria-label", "Зелёная земля");
   }
 
   tile.addEventListener("click", () => {
-    state.selectedTile = index;
-    render();
+    map.querySelector(".selected")?.classList.remove("selected");
+    tile.classList.add("selected");
   });
 
-  elements.map.append(tile);
-});
-
-document.querySelectorAll(".build-card").forEach((button) => {
-  button.classList.toggle(
-    "active",
-    button.dataset.building === state.selectedBuilding
-  );
-});
-
-}
-function showMessage(text) {
-elements.message.textContent = text;
-}
-function buildSelected() {
-const buildingType = state.selectedBuilding;
-const building = BUILDINGS[buildingType];
-if (state.buildings[state.selectedTile]) {
-  showMessage("Этот участок уже занят. Выбери свободный участок.");
-  return;
+  map.append(tile);
 }
 
-if (
-  state.coins < building.cost.coins ||
-  state.wood < building.cost.wood
-) {
-  showMessage("Не хватает ресурсов для этой постройки.");
-  return;
 }
-
-state.coins -= building.cost.coins;
-state.wood -= building.cost.wood;
-state.buildings[state.selectedTile] = buildingType;
-
-const reward = building.build();
-state.people += reward.people || 0;
-
-state.level =
-  1 + Math.floor(state.buildings.filter(Boolean).length / 5);
-
-saveGame();
-render();
-showMessage(
-  `${building.name} построено! Теперь нажми «Следующий день».`
-);
-
-}
-function nextTurn() {
-let woodEarned = 0;
-let coinsEarned = 0;
-for (const building of state.buildings) {
-  if (building === "sawmill") woodEarned += 5;
-  if (building === "farm") coinsEarned += 5;
-}
-
-const houseCount = state.buildings.filter(
-  (building) => building === "house"
-).length;
-const upkeep = Math.min(state.coins, houseCount);
-
-state.wood += woodEarned;
-state.coins += coinsEarned - upkeep;
-state.day += 1;
-
-saveGame();
-render();
-
-const rewards = [];
-if (woodEarned) rewards.push(`+${woodEarned} древесины`);
-if (coinsEarned) rewards.push(`+${coinsEarned} монет от ферм`);
-if (upkeep) rewards.push(`−${upkeep} монет на содержание домов`);
-
-showMessage(
-  rewards.length
-    ? `День завершён: ${rewards.join(", ")}.`
-    : "День завершён. Построй ферму или лесопилку, чтобы получать ресурсы."
-);
-
-}
-function newGame() {
-const confirmed = window.confirm(
-"Начать новую игру? Текущий прогресс будет удалён."
-);
-if (!confirmed) return;
-
-state = {
-  ...STARTING_STATE,
-  buildings: [...STARTING_STATE.buildings]
-};
-
-saveGame();
-render();
-showMessage(
-  "Новая игра началась. Выбери участок и построй первое здание."
-);
-
-}
-document.querySelectorAll(".build-card").forEach((button) => {
-button.addEventListener("click", () => {
-state.selectedBuilding = button.dataset.building;
-render();
-buildSelected();
-});
-});
-document.querySelector("#next-turn").addEventListener("click", nextTurn);
-document.querySelector("#new-game").addEventListener("click", newGame);
-render();
+const centerTile = map.children[Math.floor((SIZE * SIZE) / 2)];
+centerTile?.classList.add("selected");
 })();
