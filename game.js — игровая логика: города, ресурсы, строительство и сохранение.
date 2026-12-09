@@ -45,16 +45,17 @@ message: document.querySelector("#message")
 function loadGame() {
 try {
 const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-if (
-saved &&
-Array.isArray(saved.buildings) &&
-saved.buildings.length === MAP_SIZE * MAP_SIZE
-) {
-return { ...STARTING_STATE, ...saved };
-}
+  if (
+    saved &&
+    Array.isArray(saved.buildings) &&
+    saved.buildings.length === MAP_SIZE * MAP_SIZE
+  ) {
+    return { ...STARTING_STATE, ...saved };
+  }
 } catch (error) {
-console.warn("Не удалось загрузить сохранение:", error);
+  console.warn("Не удалось загрузить сохранение:", error);
 }
+
 return {
   ...STARTING_STATE,
   buildings: [...STARTING_STATE.buildings]
@@ -82,8 +83,13 @@ state.buildings.forEach((building, index) => {
   tile.type = "button";
   tile.className = "tile";
   tile.setAttribute("role", "gridcell");
-  tile.setAttribute("aria-label", building ? BUILDINGS[building].name : "Свободный участок");
-  tile.title = building ? BUILDINGS[building].name : "Свободный участок";
+  tile.setAttribute(
+    "aria-label",
+    building ? BUILDINGS[building].name : "Свободный участок"
+  );
+  tile.title = building
+    ? BUILDINGS[building].name
+    : "Свободный участок";
 
   if (building) {
     tile.classList.add("occupied");
@@ -124,7 +130,10 @@ if (state.buildings[state.selectedTile]) {
   return;
 }
 
-if (state.coins < building.cost.coins || state.wood < building.cost.wood) {
+if (
+  state.coins < building.cost.coins ||
+  state.wood < building.cost.wood
+) {
   showMessage("Не хватает ресурсов для этой постройки.");
   return;
 }
@@ -136,13 +145,14 @@ state.buildings[state.selectedTile] = buildingType;
 const reward = building.build();
 state.people += reward.people || 0;
 
-state.level = 1 + Math.floor(
-  state.buildings.filter(Boolean).length / 5
-);
+state.level =
+  1 + Math.floor(state.buildings.filter(Boolean).length / 5);
 
 saveGame();
 render();
-showMessage(`${building.name} построено! Теперь нажми «Следующий день».`);
+showMessage(
+  `${building.name} построено! Теперь нажми «Следующий день».`
+);
 
 }
 function nextTurn() {
@@ -153,7 +163,9 @@ for (const building of state.buildings) {
   if (building === "farm") coinsEarned += 5;
 }
 
-const houseCount = state.buildings.filter((building) => building === "house").length;
+const houseCount = state.buildings.filter(
+  (building) => building === "house"
+).length;
 const upkeep = Math.min(state.coins, houseCount);
 
 state.wood += woodEarned;
@@ -176,8 +188,11 @@ showMessage(
 
 }
 function newGame() {
-const confirmed = window.confirm("Начать новую игру? Текущий прогресс будет удалён.");
+const confirmed = window.confirm(
+"Начать новую игру? Текущий прогресс будет удалён."
+);
 if (!confirmed) return;
+
 state = {
   ...STARTING_STATE,
   buildings: [...STARTING_STATE.buildings]
@@ -185,7 +200,9 @@ state = {
 
 saveGame();
 render();
-showMessage("Новая игра началась. Выбери участок и построй первое здание.");
+showMessage(
+  "Новая игра началась. Выбери участок и построй первое здание."
+);
 
 }
 document.querySelectorAll(".build-card").forEach((button) => {
