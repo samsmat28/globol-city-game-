@@ -1,1 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Глобальный город</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="game">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">МИР НАЧИНАЕТСЯ С ТЕБЯ</p>
+        <h1>Глобальный город</h1>
+      </div>
+      <button id="new-game" class="button button-quiet" type="button">Новая игра</button>
+    </header>
+<section class="dashboard" aria-label="Ресурсы города">
+  <article class="resource-card">
+    <span class="resource-icon">🪙</span>
+    <div><span class="resource-label">Монеты</span><strong id="coins">0</strong></div>
+  </article>
+  <article class="resource-card">
+    <span class="resource-icon">🪵</span>
+    <div><span class="resource-label">Древесина</span><strong id="wood">0</strong></div>
+  </article>
+  <article class="resource-card">
+    <span class="resource-icon">👥</span>
+    <div><span class="resource-label">Жители</span><strong id="people">0</strong></div>
+  </article>
+  <article class="resource-card">
+    <span class="resource-icon">⭐</span>
+    <div><span class="resource-label">Уровень</span><strong id="level">1</strong></div>
+  </article>
+</section>
 
+<section class="layout">
+  <section class="map-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">ТВОЯ ТЕРРИТОРИЯ</p>
+        <h2>Остров надежды</h2>
+      </div>
+      <span id="day" class="day-badge">День 1</span>
+    </div>
+    <p class="hint">Выбери участок на карте, затем построй здание.</p>
+    <div id="map" class="map" role="grid" aria-label="Карта города"></div>
+    <div class="map-legend">
+      <span>🌿 Свободно</span>
+      <span>🏠 Дом</span>
+      <span>🌲 Лесопилка</span>
+      <span>🌾 Ферма</span>
+    </div>
+  </section>
+
+  <aside class="side-panel">
+    <section class="build-section">
+      <p class="eyebrow">РАЗВИВАЙ ГОРОД</p>
+      <h2>Строительство</h2>
+      <p class="hint">Нажми на участок, а затем выбери здание.</p>
+
+      <button class="build-card" data-building="house" type="button">
+        <span class="building-icon">🏠</span>
+        <span class="building-info"><strong>Дом</strong><small>+5 жителей · стоит 10 монет и 5 дерева</small></span>
+        <span class="build-cost">10🪙 5🪵</span>
+      </button>
+
+      <button class="build-card" data-building="sawmill" type="button">
+        <span class="building-icon">🌲</span>
+        <span class="building-info"><strong>Лесопилка</strong><small>Даёт древесину каждый ход</small></span>
+        <span class="build-cost">15🪙</span>
+      </button>
+
+      <button class="build-card" data-building="farm" type="button">
+        <span class="building-icon">🌾</span>
+        <span class="building-info"><strong>Ферма</strong><small>Даёт монеты каждый ход</small></span>
+        <span class="build-cost">15🪙 5🪵</span>
+      </button>
+    </section>
+
+    <section class="turn-section">
+      <div>
+        <p class="eyebrow">ГОТОВ ПРОДОЛЖАТЬ?</p>
+        <h2>Заверши день</h2>
+        <p class="hint">Здания принесут ресурсы за ход.</p>
+      </div>
+      <button id="next-turn" class="button button-primary" type="button">Следующий день →</button>
+      <p id="message" class="message" aria-live="polite">Выбери участок и построй первое здание.</p>
+    </section>
+  </aside>
+</section>
+
+<footer class="footer">Игра сохраняется автоматически в этом браузере.</footer>
+
+  </main>
+</body>
+</html>
